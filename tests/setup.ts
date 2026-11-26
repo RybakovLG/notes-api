@@ -10,7 +10,7 @@ const notesPath = path.join(os.tmpdir(), `notes-test-${randomUUID()}.json`)
 process.env.PORT = '3000' // listen в тестах не вызывается, но config.ts требует PORT
 process.env.NOTES_PATH = notesPath
 
-async function clearNotes() {
+export async function clearNotes() {
 	return Promise.all([notesPath, `${notesPath}.tmp`].map((path) => fs.rm(path, { force: true })))
 	// await fs.rm(notesPath, { force: true })
 	// await fs.rm(`${notesPath}.tmp`, { force: true })
