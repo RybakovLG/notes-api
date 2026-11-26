@@ -17,10 +17,11 @@ export type Paginated<T> = {
 const getAll = async ({
 	limit = QUERY_DEFAULTS.notes.limit,
 	offset = QUERY_DEFAULTS.notes.offset,
+	q,
 }: NoteGetAllQuery): Promise<Paginated<Note[]>> => {
 	// console.log('getAll', { limit, offset })
 
-	const { notes, total } = await noteRepo.readPaginated({ limit, offset })
+	const { notes, total } = await noteRepo.readPaginated({ limit, offset, q })
 	if (offset > 0 && offset >= total) {
 		throw new AppError('ENTITY_NOT_FOUND')
 	}

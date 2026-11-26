@@ -13,8 +13,9 @@ export const noteSchemaObj = {
 	db: noteCommonSchema,
 	getAll: {
 		query: z.object({
-			limit: z.coerce.number().int().min(1).max(100).default(QUERY_DEFAULTS.notes.limit),
-			offset: z.coerce.number().int().min(0).default(QUERY_DEFAULTS.notes.offset),
+			limit: z.coerce.number().int().min(1).max(100).optional().default(QUERY_DEFAULTS.notes.limit),
+			offset: z.coerce.number().int().min(0).optional().default(QUERY_DEFAULTS.notes.offset),
+			q: z.string().trim().min(1).toLowerCase().optional(),
 		}),
 	},
 	create: {
@@ -45,5 +46,6 @@ export const noteSchemaObj = {
 export type Note = z.infer<typeof noteSchemaObj.db>
 export type NoteBodyCreate = z.infer<typeof noteSchemaObj.create.body>
 export type NoteGetAllQuery = z.infer<typeof noteSchemaObj.getAll.query>
+export type PaginateQuery = Pick<z.infer<typeof noteSchemaObj.getAll.query>, 'limit' | 'offset'>
 
 // export type NoteParamsGetById = z.infer<typeof noteSchemaObj.getById.params>

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import fs from 'node:fs/promises'
-import type { Note, NoteBodyCreate, NoteGetAllQuery } from '#models/notes.models.ts'
+import type { Note, NoteBodyCreate, NoteGetAllQuery, PaginateQuery } from '#models/notes.models.ts'
 import { env } from '../config.ts'
 
 let writeQueue: Promise<unknown> = Promise.resolve()
@@ -22,16 +22,24 @@ async function writeNotes(notes: Note[]) {
 	await fs.rename(tmpPath, env.NOTES_PATH)
 }
 
+function paginated<T>(data: T[], { limit, offset }: PaginateQuery) {
+	return {
+		notes: data.slice(offset, offset + limit),
+		total: data.length,
+	}
+}
+
 async function getPaginatedNotes(
 	query: NoteGetAllQuery,
 ): Promise<{ total: number; notes: Note[] }> {
-	const notes = await readAllNotes()
-	const { limit, offset } = query
+	let notes = await readAllNotes()
+	const { limit, offset, q } = query
 
-	return {
-		notes: notes.slice(offset, offset + limit),
-		total: notes.length,
+	if (q) {
+		notes = notes.filter((note) => note.text.toLowerCase().includes(q))
 	}
+
+	return paginated(notes, { limit, offset })
 }
 
 async function readAllNotes(): Promise<Note[]> {
